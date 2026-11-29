@@ -5,6 +5,7 @@
     "pt"
   ],
   "englishFallbackPrefixes": [
+    "settingsModal.webSearch.firecrawl.",
     "serverConnectionStatus.",
     "botPanel.modelHint.",
     "engineConsent.action.",

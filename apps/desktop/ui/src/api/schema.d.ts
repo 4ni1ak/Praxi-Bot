@@ -14049,6 +14049,26 @@ export interface components {
             duckduckgo: boolean;
             /** @description Whether the `DuckDuckGo` Lite fallback is enabled. */
             duckduckgo_lite: boolean;
+            /** @description Whether self-hosted extraction has been explicitly enabled. */
+            firecrawl_allow_self_hosted_scrape: boolean;
+            /**
+             * Format: double
+             * @description The price per credit in effect, USD: the owner's value, else Firecrawl's public price
+             *     for the hosted service and `0` for a self-hosted server. Paid calls are reserved at
+             *     this price and count against the bot and monthly spending limits.
+             */
+            firecrawl_credit_price_effective_usd?: number;
+            /**
+             * Format: double
+             * @description Owner-set price of one Firecrawl credit in USD (`null`: not set, the default applies).
+             */
+            firecrawl_credit_price_usd?: number | null;
+            /** @description Whether a Firecrawl key is stored. */
+            firecrawl_key_set: boolean;
+            /** @description Whether Firecrawl is selected for extraction. */
+            firecrawl_scrape: boolean;
+            /** @description Firecrawl self-hosted server URL, if configured. */
+            firecrawl_url?: string | null;
             /**
              * @description `true` on a computer with no screen (a server or host) that has no search provider
              *     (Brave, Tavily or `SearXNG`): the free engines usually refuse such machines as robots, so
@@ -14057,7 +14077,7 @@ export interface components {
             needs_provider?: boolean;
             /**
              * @description Priority order of backend ids (`searxng`, `brave`, `tavily`,
-             *     `duckduckgo`, `duckduckgo_lite`, `bing`).
+             *     `firecrawl`, `duckduckgo`, `duckduckgo_lite`, `bing`).
              */
             order: string[];
             /** @description Configured `SearXNG` base URL; `null` if unset. */
@@ -14079,12 +14099,29 @@ export interface components {
             brave_key?: string | null;
             /** @description Remove the stored Brave Search API key. */
             clear_brave_key?: boolean | null;
+            /** @description Forget the owner-set credit price and use the default again. */
+            clear_firecrawl_credit_price?: boolean | null;
+            /** @description Remove the stored Firecrawl key. */
+            clear_firecrawl_key?: boolean | null;
             /** @description Remove the stored Tavily Search API key. */
             clear_tavily_key?: boolean | null;
             /** @description Enable or disable the `DuckDuckGo` HTML fallback. */
             duckduckgo?: boolean | null;
             /** @description Enable or disable the `DuckDuckGo` Lite fallback. */
             duckduckgo_lite?: boolean | null;
+            /** @description Allow extraction through the self-hosted server. */
+            firecrawl_allow_self_hosted_scrape?: boolean | null;
+            /**
+             * Format: double
+             * @description Price of one Firecrawl credit in USD (`0..=1`).
+             */
+            firecrawl_credit_price_usd?: number | null;
+            /** @description Firecrawl API key, write-only. */
+            firecrawl_key?: string | null;
+            /** @description Select Firecrawl for extraction. */
+            firecrawl_scrape?: boolean | null;
+            /** @description Self-hosted Firecrawl URL; empty clears it. */
+            firecrawl_url?: string | null;
             /** @description Desired priority order of backend ids. */
             order?: string[] | null;
             /** @description `SearXNG` base URL; empty string clears it. */
