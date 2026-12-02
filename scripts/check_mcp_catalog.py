@@ -46,6 +46,10 @@ INIT_HEADERS = {
     "User-Agent": USER_AGENT,
 }
 MAX_METADATA_FETCHES = 4
+# RFC 8414 / OIDC discovery fields; a document with none of them is not authorization-server metadata.
+AUTHORIZATION_SERVER_KEYS = frozenset(
+    {"issuer", "authorization_endpoint", "token_endpoint", "registration_endpoint", "jwks_uri"}
+)
 MAX_BODY_BYTES = 65536
 # The per-socket timeout alone lets a slow-drip body run for minutes; this caps one request overall.
 TOTAL_DEADLINE_FACTOR = 3
@@ -303,7 +307,8 @@ def read_authorization_server(base: str, detail: dict, fetched: int, timeout: fl
         response = fetch(candidate, timeout, allow_loopback=allow_loopback)
         if response.status == 200:
             metadata = parse_body(response)
-            if not metadata:
+            # A catch-all 200 such as {"error": "not_found"} is not metadata: keep looking.
+            if not metadata or not AUTHORIZATION_SERVER_KEYS.intersection(metadata):
                 continue
             detail["dcr"] = bool(metadata.get("registration_endpoint"))
             detail["auth"] = "oauth-dcr" if detail["dcr"] else "oauth-no-dcr"
