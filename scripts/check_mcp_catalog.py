@@ -267,6 +267,13 @@ def discover_auth(url: str, challenge: str, timeout: float, allow_loopback: bool
             if protected:
                 break
     if not protected:
+        # The client (rmcp) then reads authorization-server metadata from the
+        # server's origin, as the 2025-03-26 MCP spec did (Atlassian does this).
+        # At most two more fetches: the origin's two well-known documents.
+        parts = urllib.parse.urlsplit(url)
+        if read_authorization_server(f"{parts.scheme}://{parts.netloc}", detail, 0, timeout, allow_loopback):
+            detail["note"] += "; no protected-resource metadata, found at the server's origin"
+            return detail
         detail["auth"] = "oauth-metadata-missing"
         detail["note"] = "no protected-resource metadata found"
         return detail
@@ -277,9 +284,18 @@ def discover_auth(url: str, challenge: str, timeout: float, allow_loopback: bool
         return detail
     issuer = servers[0]
     detail["issuer"] = issuer
+    if read_authorization_server(issuer, detail, fetched, timeout, allow_loopback):
+        return detail
+    detail["auth"] = "oauth-metadata-missing"
+    detail["note"] = "authorization-server metadata not discoverable"
+    return detail
+
+
+def read_authorization_server(base: str, detail: dict, fetched: int, timeout: float, allow_loopback: bool) -> bool:
+    """Fill `detail` from the first authorization-server metadata found under `base`."""
     as_candidates = []
     for well_known in ("oauth-authorization-server", "openid-configuration"):
-        as_candidates.extend(well_known_candidates(issuer, well_known))
+        as_candidates.extend(well_known_candidates(base, well_known))
     for candidate in as_candidates:
         if fetched >= MAX_METADATA_FETCHES:
             break
@@ -296,10 +312,8 @@ def discover_auth(url: str, challenge: str, timeout: float, allow_loopback: bool
                 if detail["dcr"]
                 else "no registration_endpoint: how does a user sign in?"
             )
-            return detail
-    detail["auth"] = "oauth-metadata-missing"
-    detail["note"] = "authorization-server metadata not discoverable"
-    return detail
+            return True
+    return False
 
 
 def check_endpoint(url: str, timeout: float, expects_api_key: bool = False, allow_loopback: bool = False) -> dict:
